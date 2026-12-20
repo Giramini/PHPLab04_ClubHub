@@ -1,25 +1,45 @@
-# ClubHub — Source khung (Starter) cho PHPLab04 – Requirement
+# ClubHub — Sự kiện CLB sinh viên (PHPLab04)
 
-Bản khung này **đã chạy được** (danh sách, chi tiết, đăng nhập, admin tạo sự kiện), nhưng còn các chỗ
-đánh dấu `TODO-xx` để bạn tự hoàn thành. Danh sách việc cần làm: xem **TODO.md**.
+Ứng dụng PHP thuần theo kiến trúc **MVC + Front controller + Router tự viết** (không framework, không Composer).
+Khách xem sự kiện; sinh viên đăng ký tài khoản, chọn loại vé và đăng ký / huỷ; admin tạo, sửa, xoá sự kiện
+và xem người tham gia kèm doanh thu vé. Giá vé tính bằng đa hình qua interface `TicketPricing`.
 
-Yêu cầu PHP ≥ 8.1 và MySQL/MariaDB (XAMPP 8.1+).
+- Sinh viên: Trần Minh Trí — MSSV 23110119 — Lớp 23TTH1B
+- Môn: PHP / Web Back-end Fundamentals — PHPLab04 (Requirement)
 
-## Chạy
-1. phpMyAdmin → SQL → chạy `database/schema.sql` (tạo database `clubhub`).
-2. Sửa `config/config.php` nếu MySQL có mật khẩu / khác cổng 3306.
-3. Terminal: `cd clubhub` rồi `php -S localhost:8001 -t public` → http://localhost:8001
-   hoặc copy thư mục vào `htdocs/` → http://localhost/clubhub/
+## Yêu cầu
+PHP ≥ 8.1 (dùng `readonly`, `match`, `str_starts_with`) và MySQL/MariaDB (XAMPP 8.1+).
 
-Tài khoản: `admin / Admin@123`, `student / Student@123`, `binh / Student@123`.
+## Cách chạy
+1. Tạo database: phpMyAdmin → tab SQL → dán toàn bộ `database/schema.sql` → Go
+   (hoặc `mysql -u root < database/schema.sql`). File tạo database `clubhub` và dữ liệu mẫu theo `NOW()`.
+2. Cấu hình: copy `config/config.example.php` thành `config/config.php`, sửa phần `db` nếu MySQL có mật khẩu
+   hoặc khác cổng 3306. `config/config.php` nằm trong `.gitignore`, không có trên GitHub.
+3. Chạy một trong hai cách:
+   - `php -S localhost:8001 -t public` → http://localhost:8001
+   - copy cả thư mục vào `htdocs/clubhub` → http://localhost/clubhub/ (file `.htaccess` gốc chuyển mọi request vào `public/`)
 
-Chức năng chưa làm sẽ hiện trang **501 — Chức năng chưa cài đặt (TODO)** hoặc thông báo `TODO-06…`.
-Tìm nhanh mọi chỗ cần làm: `grep -rn "TODO-" app config` (Windows: tìm "TODO-" trong VS Code).
+Tài khoản mẫu: `admin / Admin@123` (admin), `student / Student@123` và `binh / Student@123` (user).
 
-## Ảnh để thử upload
-`sample-images/`: ảnh bìa sự kiện mẫu và `fake-image.jpg` (thực chất là file văn bản đổi đuôi .jpg,
-phải bị từ chối vì finfo nhận ra kiểu thật là `text/plain`).
+## Kiểm thử trên terminal
+```
+php tests/event_entity_check.php      # encapsulation + validation của entity Event
+php tests/ticket_pricing_check.php    # 3 class TicketPricing và đa hình
+```
 
-## Lưu ý
-- Được dùng lại toàn bộ `app/core` và view có sẵn, nhưng phải hiểu và giải thích được trong report.
-- Không đẩy `config/config.php` lên GitHub (đã có trong `.gitignore`).
+## Cấu trúc
+```
+public/            web root duy nhất: index.php (front controller), .htaccess, assets/, uploads/events/
+config/            routes.php (bảng route), config.example.php
+app/core/          Router, View, Controller, Model, Database, Auth, Csrf, Flash, helpers
+app/models/        Event, User (entity) + EventModel, RegistrationModel, UserModel
+app/controllers/   Home, Event, Registration, Auth
+app/services/      ImageUploader, tickets/ (TicketPricing + Standard/EarlyBird/Group + Tickets)
+app/views/         layouts, home, events, registrations, auth, errors
+database/          schema.sql
+tests/             kiểm thử entity và loại vé
+```
+
+## Thêm loại vé mới
+Viết một class `implements TicketPricing` trong `app/services/tickets/` và thêm `new TenClass()` vào
+`Tickets::all()`. Không cần sửa controller, model hay view.
