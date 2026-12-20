@@ -1,4 +1,5 @@
 -- ClubHub — Sự kiện CLB sinh viên (PHPLab04 – Requirement). Chạy lại từ đầu được: DROP rồi CREATE.
+SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS clubhub
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE clubhub;

@@ -12,7 +12,7 @@ PHP ≥ 8.1 (dùng `readonly`, `match`, `str_starts_with`) và MySQL/MariaDB (XA
 
 ## Cách chạy
 1. Tạo database: phpMyAdmin → tab SQL → dán toàn bộ `database/schema.sql` → Go
-   (hoặc `mysql -u root < database/schema.sql`). File tạo database `clubhub` và dữ liệu mẫu theo `NOW()`.
+   (hoặc `mysql -u root --default-character-set=utf8mb4 < database/schema.sql`). File tạo database `clubhub` và dữ liệu mẫu theo `NOW()`.
 2. Cấu hình: copy `config/config.example.php` thành `config/config.php`, sửa phần `db` nếu MySQL có mật khẩu
    hoặc khác cổng 3306. `config/config.php` nằm trong `.gitignore`, không có trên GitHub.
 3. Chạy một trong hai cách:
