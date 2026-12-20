@@ -12,18 +12,51 @@ final class RegistrationModel extends Model
      */
     public function register(int $eventId, int $userId, TicketPricing $pricing): int
     {
-        // TODO-06: đăng ký trong MỘT transaction (quy tắc G01, G02):
-        //   1. $this->db->beginTransaction();
-        //   2. SELECT * FROM events WHERE id = ? FOR UPDATE   → không có: DomainException('Sự kiện không tồn tại.')
-        //   3. Đếm số đăng ký hiện tại, gán vào $row['registered'], tạo Event::fromRow($row)
-        //   4. Lần lượt ném DomainException nếu:
-        //        đã diễn ra  → 'Sự kiện đã diễn ra, không thể đăng ký.'
-        //        hết chỗ     → 'Sự kiện đã hết chỗ.'
-        //        đã đăng ký  → 'Bạn đã đăng ký sự kiện này rồi.'
-        //        vé không áp dụng ($pricing->isAvailable) → 'Loại vé "<label>" không áp dụng cho sự kiện này.'
-        //   5. INSERT registrations (event_id, user_id, pricing, price_paid) với price_paid = $pricing->price($event)
-        //   6. commit và trả id mới; mọi lỗi: rollBack() rồi throw lại (try/catch Throwable).
-        throw new DomainException('TODO-06: chưa cài đặt đăng ký sự kiện.');
+        $this->db->beginTransaction();
+        try {
+            // 1) Khoá dòng sự kiện: request thứ hai phải ĐỢI tới khi request này commit/rollBack.
+            $stmt = $this->db->prepare('SELECT * FROM events WHERE id = ? FOR UPDATE');
+            $stmt->execute([$eventId]);
+            $row = $stmt->fetch();
+            if (!$row) {
+                throw new DomainException('Sự kiện không tồn tại.');
+            }
+
+            // 2) Đếm số chỗ đã lấy TRONG transaction (sau khi đã giữ khoá) rồi dựng entity.
+            $row['registered'] = $this->countFor($eventId);
+            $event = Event::fromRow($row);
+
+            // 3) Các quy tắc nghiệp vụ G01 — vi phạm thì ném DomainException.
+            if ($event->hasStarted()) {
+                throw new DomainException('Sự kiện đã diễn ra, không thể đăng ký.');
+            }
+            if ($event->isFull()) {
+                throw new DomainException('Sự kiện đã hết chỗ.');
+            }
+            if ($this->findFor($eventId, $userId) !== null) {
+                throw new DomainException('Bạn đã đăng ký sự kiện này rồi.');
+            }
+            if (!$pricing->isAvailable($event)) {
+                throw new DomainException('Loại vé "' . $pricing->label() . '" không áp dụng cho sự kiện này.');
+            }
+
+            // 4) Đa hình: không cần biết $pricing là class nào, chỉ gọi price() theo hợp đồng TicketPricing.
+            $insert = $this->db->prepare(
+                'INSERT INTO registrations (event_id, user_id, pricing, price_paid) VALUES (?, ?, ?, ?)'
+            );
+            $insert->execute([$eventId, $userId, $pricing->code(), $pricing->price($event)]);
+            $id = (int)$this->db->lastInsertId();
+
+            $this->db->commit();
+            return $id;
+        } catch (Throwable $ex) {
+            $this->db->rollBack();
+            // UNIQUE(event_id, user_id) là lớp bảo vệ cuối cùng nếu hai request của cùng user lọt qua.
+            if ($ex instanceof PDOException && $ex->getCode() === '23000') {
+                throw new DomainException('Bạn đã đăng ký sự kiện này rồi.');
+            }
+            throw $ex;
+        }
     }
 
     /** Lượt đăng ký kèm thông tin sự kiện. */
