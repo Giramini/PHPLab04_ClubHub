@@ -5,6 +5,7 @@ declare(strict_types=1);
 final class GroupPricing implements TicketPricing
 {
     public const MIN_CAPACITY = 20;
+    public const DISCOUNT_PERCENT = 10;
 
     public function code(): string
     {
@@ -13,18 +14,16 @@ final class GroupPricing implements TicketPricing
 
     public function label(): string
     {
-        return 'Vé nhóm CLB (−10%)';
+        return 'Vé nhóm CLB (−' . self::DISCOUNT_PERCENT . '%)';
     }
 
     public function isAvailable(Event $event): bool
     {
-        // TODO-05c: áp dụng khi sự kiện có thu phí VÀ capacity >= MIN_CAPACITY.
-        return false;
+        return $event->price() > 0 && $event->capacity() >= self::MIN_CAPACITY;
     }
 
     public function price(Event $event): int
     {
-        // TODO-05d: giảm 10% (intdiv).
-        return $event->price();
+        return intdiv($event->price() * (100 - self::DISCOUNT_PERCENT), 100);
     }
 }
