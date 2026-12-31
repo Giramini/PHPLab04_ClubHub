@@ -27,6 +27,13 @@ php tests/event_entity_check.php      # encapsulation + validation của entity 
 php tests/ticket_pricing_check.php    # 3 class TicketPricing và đa hình
 ```
 
+Kiểm thử qua HTTP (cần Python, `pip install requests beautifulsoup4`, import lại schema.sql trước khi chạy):
+```
+python tests/test_matrix.py     # 16 ca Test Data Matrix, mặc định http://localhost/clubhub
+python tests/race_check.py      # hai người cùng đăng ký chỗ cuối cùng
+```
+Nếu lệnh `mysql` không có trong PATH thì đặt biến môi trường `MYSQL=C:\xampp\mysql\bin\mysql.exe`
+
 ## Cấu trúc
 ```
 public/            web root duy nhất: index.php (front controller), .htaccess, assets/, uploads/events/
