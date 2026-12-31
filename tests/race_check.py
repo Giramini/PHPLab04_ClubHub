@@ -4,6 +4,7 @@ Cách chạy: python tests/race_check.py [base_url]   (mặc định http://loca
 Script tạo tạm một sự kiện sức chứa 1, gửi 2 request đăng ký cùng lúc, đếm số lượt được ghi rồi xoá sự kiện
 """
 import os, sys, threading, re, subprocess, requests
+from urllib.parse import urljoin
 B = sys.argv[1] if len(sys.argv) > 1 else "http://localhost/clubhub"
 MYSQL = os.environ.get("MYSQL", "mysql")
 def sql(q): return subprocess.run([MYSQL,"--default-character-set=utf8mb4","-uroot","clubhub","-N","-e",q],capture_output=True,text=True).stdout.strip()
@@ -19,7 +20,7 @@ def go(i):
     s,t=users[i]; bar.wait()
     r=s.post(B+f"/events/{eid}/register",data={"csrf_token":t,"ticket":"standard"},allow_redirects=False)
     loc=r.headers.get("Location", "")
-    page=s.get(B.rsplit("/clubhub",1)[0]+loc if loc.startswith("/") else loc).text
+    page=s.get(urljoin(B, loc)).text
     m=re.search(r'class="alert[^"]*"[^>]*>(.*?)</', page, re.S)
     res[i]=f"{r.status_code} -> {loc} | {re.sub(r'<[^>]+>','',m.group(1)).strip() if m else ''}"
 th=[threading.Thread(target=go,args=(i,)) for i in range(2)]; [x.start() for x in th]; [x.join() for x in th]
