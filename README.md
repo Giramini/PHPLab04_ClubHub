@@ -8,9 +8,9 @@ ClubHub là trang web nhỏ để các câu lạc bộ đăng sự kiện và si
 | MSSV | 23110119 |
 | Lớp | 23TTH1B |
 | Môn | PHP / Web Back End Fundamentals |
-| Bài | PHPLab04, OOP MVC and Routing (Requirement) |
+| Bài | PHPLab04, OOP MVC and Routing |
 
-Bài làm phát triển từ source khung ClubHub (Starter TODO) do giảng viên cung cấp. Commit đầu tiên là source khung, các commit sau là phần hoàn thành TODO 01 đến TODO 07 và phần kiểm thử làm thêm
+Bài làm phát triển từ source khung ClubHub (Starter TODO). Commit đầu tiên là source khung, các commit sau là phần hoàn thành TODO 01 đến TODO 07 và phần kiểm thử làm thêm
 
 ## 1. Chức năng
 
